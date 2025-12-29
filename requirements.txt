@@ -1,0 +1,4 @@
+PyQt5
+pywin32
+pythoncom; platform_system=="Windows"
+psycopg2-binary; platform_system=="Windows"
