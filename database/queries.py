@@ -417,48 +417,69 @@ def contar_pendientes_por_mesa(mesa):
 # DATOS PARA EMPACAR (sticker/caratula) - PARA GUARDAR_WINDOW
 # =========================================================
 def obtener_mesa_y_posicion_por_codigo(codigo_barras):
-    """Retorna: (mesa, posicion=consecutivo)"""
+    """
+    Retorna la POSICIÓN REAL dentro de la mesa (no el consecutivo global)
+    """
     conn = conectar()
     try:
         cur = conn.cursor()
-        q = """
-            SELECT mesa, consecutivo
-            FROM aspirante
+        cur.execute("""
+            SELECT mesa, posicion
+            FROM (
+                SELECT
+                    codigo_barras,
+                    mesa,
+                    ROW_NUMBER() OVER (
+                        PARTITION BY TRIM(COALESCE(mesa::text,''))
+                        ORDER BY consecutivo
+                    ) AS posicion
+                FROM aspirante
+            ) t
             WHERE codigo_barras = %s
             LIMIT 1;
-        """
-        cur.execute(q, (codigo_barras,))
+        """, (codigo_barras,))
         row = cur.fetchone()
         if not row:
             raise ValueError("No se encontró aspirante con ese código de barras.")
-        mesa, consecutivo = row
-        return mesa, consecutivo
+        return row
     finally:
         try:
             conn.close()
         except Exception:
             pass
 
-
 def obtener_datos_para_empacar(codigo):
     """
-    Retorna: (aspirante_id, codigo_db, consecutivo, mesa, cantidad)
+    Retorna: (aspirante_id, codigo_db, posicion_real, mesa, cantidad)
     Acepta carátula o sticker.
     """
     conn = conectar()
     try:
         cur = conn.cursor()
-        q = """
-            SELECT id,
-                   COALESCE(codigo_sticker, codigo_barras) AS codigo_db,
-                   consecutivo,
-                   mesa,
-                   cantidad
-            FROM aspirante
-            WHERE codigo_barras = %s OR codigo_sticker = %s
+        cur.execute("""
+            SELECT
+                id,
+                COALESCE(codigo_sticker, codigo_barras) AS codigo_db,
+                posicion,
+                mesa,
+                cantidad
+            FROM (
+                SELECT
+                    id,
+                    codigo_barras,
+                    codigo_sticker,
+                    mesa,
+                    cantidad,
+                    ROW_NUMBER() OVER (
+                        PARTITION BY TRIM(COALESCE(mesa::text,''))
+                        ORDER BY consecutivo
+                    ) AS posicion
+                FROM aspirante
+            ) t
+            WHERE codigo_barras = %s
+               OR codigo_sticker = %s
             LIMIT 1;
-        """
-        cur.execute(q, (codigo, codigo))
+        """, (codigo, codigo))
         row = cur.fetchone()
         if not row:
             raise ValueError("No se encontró aspirante con ese código (carátula o sticker).")
@@ -468,7 +489,6 @@ def obtener_datos_para_empacar(codigo):
             conn.close()
         except Exception:
             pass
-
 
 def ya_esta_empacado(codigo_barras):
     """True si ya fue empacado en tabla empacado buscando por carátula."""

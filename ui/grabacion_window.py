@@ -567,7 +567,7 @@ class GrabacionWindow(QMainWindow):
 
         etiqueta = generar_zpl(self.nombre, self.cedula, str(codigo_sticker).strip())
 
-        ok_print = imprimir_zebra(etiqueta, printer_name="ZDesigner GT800 (EPL) (Copiar 1)")
+        ok_print = imprimir_zebra(etiqueta, printer_name="ZDesigner ZD230-203dpi ZPL")
         if not ok_print:
             QMessageBox.warning(
                 self,

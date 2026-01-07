@@ -40,7 +40,7 @@ class EmpacarWindow(QMainWindow):
         self.menu_window = menu_window
         self.historial_id = historial_id  # opcional para asociar precinto
 
-        self.setWindowTitle("Empaque FINAL (Orden por Mesa)")
+        self.setWindowTitle("Verificación FINAL (Orden por Mesa)")
         QTimer.singleShot(0, self.showMaximized)
 
         # ✅ Asegura tablas
@@ -179,7 +179,7 @@ class EmpacarWindow(QMainWindow):
         root.setContentsMargins(30, 24, 30, 24)
         root.setSpacing(16)
 
-        title = QLabel("📦 Empaque FINAL (Orden por Mesa)")
+        title = QLabel("📦 Verificación FINAL (Orden por Mesa)")
         title.setObjectName("title")
         root.addWidget(title)
 

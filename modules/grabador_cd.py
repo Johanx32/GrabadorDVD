@@ -153,14 +153,15 @@ def grabar_cd(carpeta, unidad, debug=False):
         "/ROOTFOLDER", "YES",
         "/OVERWRITE", "YES",
 
-        "/SPEED", "8x",      
-        "/OPC", "NO",        
+        "/SPEED", "MAX",
+        "/OPC", "NO",
         "/VERIFY", "NO",
-        "/EJECT", "NO",
+        "/EJECT", "YES",
 
         "/START",
+
         "/NOIMAGEDETAILS",
-        "/LOG", "NUL"          # evita escritura lenta a disco
+        "/LOG", "NUL"
     ]
 
     if not debug:
@@ -168,18 +169,19 @@ def grabar_cd(carpeta, unidad, debug=False):
 
     print("🔥 Ejecutando ImgBurn:", " ".join(comando))
 
-    proceso = subprocess.Popen(
-        comando,
-        stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE,
-        text=True
-    )
-
+    proceso = subprocess.Popen(comando)
     ocultar_en_segundo_plano()
 
     rc = proceso.wait()
+    time.sleep(0.4)
+
+    # Blindaje final
+    time.sleep(1)
+    os.system("taskkill /f /im ImgBurn.exe >nul 2>&1")
+
     print("✓ ImgBurn finalizó. ReturnCode:", rc)
     return rc
+
 
 
 # ============================================================

@@ -64,7 +64,7 @@ class MenuWindow(QMainWindow):
         card_layout.setSpacing(22)
         card_layout.setAlignment(Qt.AlignCenter)
 
-        titulo = QLabel("Sistema de Pistoleo de CDs")
+        titulo = QLabel("Sistema de Pistoleo de DVDs")
         titulo.setFont(QFont("Segoe UI", 22, QFont.Bold))
         titulo.setAlignment(Qt.AlignCenter)
         card_layout.addWidget(titulo)
@@ -81,7 +81,7 @@ class MenuWindow(QMainWindow):
         self.btn_grabar.clicked.connect(self.abrir_grabacion)
         card_layout.addWidget(self.btn_grabar)
 
-        self.btn_empacar = QPushButton("📦 Empacar DVDs")
+        self.btn_empacar = QPushButton("📦 Verificación Final")
         self.btn_empacar.setMinimumHeight(60)
         self.btn_empacar.clicked.connect(self.abrir_empacado)
         card_layout.addWidget(self.btn_empacar)
